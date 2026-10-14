@@ -14,26 +14,65 @@ You can look if you want
 
 
 
-## Setup
+## Start on Omarchy
 
-Run `bash /path/to/dootfiles/symlink.sh` from any directory. Links use the
-script's location, including when called through a symlink. Paths with spaces
-are supported. Rerun after moving the checkout.
+Install Omarchy first, then clone and run:
+
+```bash
+git clone https://github.com/PandelisZ/dootfiles.git ~/w/dootfiles
+cd ~/w/dootfiles
+./setup-omarchy.sh --dry-run
+./setup-omarchy.sh --packages
+omarchy theme set vex
+nvim --headless "+Lazy! restore" +qa
+```
+
+Run the package step in a terminal so Omarchy can request your sudo password.
+Skip `--packages` when the tools are already installed. The theme command selects
+Vex and its wallpaper; setup itself keeps the currently selected theme.
+
+Setup links Neovim, tmux, Ghostty, WezTerm, Hyprland, the legacy Waybar config,
+Alacritty, the Omarchy shell/bar config, and the Vex theme. Omarchy 4 uses
+Quickshell for its bar; Waybar is retained for older setups, without starting it.
+Packaged Omarchy defaults remain in `/usr/share/omarchy` and continue to load.
 
 Existing configs are moved into `~/.local/state/dootfiles/backups/setup-*`
-before replacement; running setup again leaves correct links alone.
-`XDG_CONFIG_HOME` is respected for application configs.
+before replacement. Correct links are left alone on repeat runs. Backups of
+symlinks preserve their original targets; keep an old checkout until you no
+longer need those backups. To undo a link, remove that link and move its backed-up
+file/directory/symlink back to the original path printed by setup.
 
-Use `--skip-desktop` to keep existing Hyprland/Waybar or AeroSpace settings
-on machines where you want to retain the desktop configuration.
+`./symlink.sh` also works on macOS and supports `--skip-desktop`. Both scripts
+support `--dry-run` and `--with-git`; Git config is opt-in because authentication
+helpers and signing keys differ per machine. Keep credentials outside this repo.
+`XDG_CONFIG_HOME` is respected. Rerun setup after moving the checkout.
 
-Install Neovim and tmux first; fish is optional and used when available. Install the pinned
-Neovim plugins with `nvim --headless "+Lazy! restore" +qa`.
+## Keyboard and tmux
+
+- Physical Alt and Super are swapped on both sides. Caps Lock is Compose.
+- Physical Super + H/J/K/L focuses windows; add Shift to swap windows.
+- Physical Alt + K opens Omarchy keybinding help.
+- tmux prefix is Ctrl+A. Prefix then `|` splits horizontally and `-` vertically.
+- Alt + arrow selects tmux panes. Mouse control is enabled.
+- tmux uses fish when installed and supports RGB colors.
+
+Hyprland keeps the other Omarchy bindings. The overrides replace the default
+Super+J split toggle, Super+K help, and Super+L layout toggle; help is rebound.
+Review `hypr/monitors.lua` on a different display: it currently includes a 4K
+HDMI monitor at 1.5 scaling and a fallback at 1.6 scaling.
+
+After editing Hyprland, run `hyprctl reload` and `hyprctl configerrors` from your
+desktop session. Run `omarchy restart terminal` after terminal changes.
 New tmux servers load the config automatically; reload an existing server with
-`tmux source-file ~/.tmux.conf`. Prefix is Ctrl-a, followed by `|` or `-`
-to split panes; Alt-arrow selects panes without the prefix.
+`tmux source-file ~/.tmux.conf`. The Omarchy shell config hot-reloads.
 
-The `hypr/` directory contains the customized Omarchy Lua configuration,
-including keyboard mappings, monitor settings, and appearance. It requires
-Omarchy; packaged defaults continue to load from `/usr/share/omarchy`.
-Backup files are kept outside the repository.
+## Keep the setup portable
+
+Edit linked configs normally, then review `git diff` in this checkout. Only the
+selected files are linked: the rest of `~/.config/omarchy` remains managed by
+Omarchy. Generated current-theme files, credentials, browser profiles, caches,
+and application state are deliberately outside the repo.
+
+When adding another config, copy only the intended settings into a named folder
+here, add a `link_config` entry to `symlink.sh`, and preview setup before applying.
+Review changes before committing and pushing so the next machine gets them.

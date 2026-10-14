@@ -11,18 +11,28 @@ done
 doot_dir=$(cd -- "$(dirname -- "$script")" && pwd -P)
 config_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}
 skip_desktop=false
-case "${1:-}" in
-  --skip-desktop) skip_desktop=true ;;
-  '') ;;
-  *) echo "Usage: $0 [--skip-desktop]" >&2; exit 2 ;;
-esac
-[[ $# -le 1 ]] || { echo "Too many arguments" >&2; exit 2; }
+with_git=false
+dry_run=false
+for arg in "$@"; do
+  case "$arg" in
+    --skip-desktop) skip_desktop=true ;;
+    --with-git) with_git=true ;;
+    --dry-run) dry_run=true ;;
+    --help) echo "Usage: $0 [--skip-desktop] [--with-git] [--dry-run]"; exit 0 ;;
+    *) echo "Unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
 backup_dir=""
 
 link_config() {
   local source="$doot_dir/$1" target="$2" backup
   if [[ -L "$target" && "$(readlink -- "$target")" == "$source" ]]; then
     printf 'Already linked: %s\n' "$target"
+    return
+  fi
+  [[ -e "$source" ]] || { echo "Missing source: $source" >&2; exit 1; }
+  if "$dry_run"; then
+    printf 'Would link (backing up existing config): %s -> %s\n' "$target" "$source"
     return
   fi
   mkdir -p -- "$(dirname -- "$target")"
@@ -45,14 +55,22 @@ link_config ghostty/config "$config_dir/ghostty/config"
 link_config nvim "$config_dir/nvim"
 link_config tmux/tmux.conf "$HOME/.tmux.conf"
 link_config tmux/tmux.conf "$config_dir/tmux/tmux.conf"
-link_config gitconfig/dotgitconfig "$HOME/.gitconfig"
-link_config gitconfig/gitignore "$HOME/.gitignore"
+# Git authentication and signing can differ between machines; opt in explicitly.
+if "$with_git"; then
+  link_config gitconfig/dotgitconfig "$HOME/.gitconfig"
+  link_config gitconfig/gitignore "$HOME/.gitignore"
+fi
 
 if ! "$skip_desktop"; then
   case "$(uname -s)" in
     Linux)
       link_config hypr "$config_dir/hypr"
       link_config waybar "$config_dir/waybar"
+      if command -v omarchy >/dev/null 2>&1; then
+        link_config alacritty/alacritty.toml "$config_dir/alacritty/alacritty.toml"
+        link_config omarchy/shell.json "$config_dir/omarchy/shell.json"
+        link_config omarchy/themes/vex "$config_dir/omarchy/themes/vex"
+      fi
       ;;
     Darwin) link_config aerospace/aerospace.toml "$HOME/.aerospace.toml" ;;
   esac

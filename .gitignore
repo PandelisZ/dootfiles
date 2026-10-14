@@ -1,0 +1,5 @@
+# Machine-only settings and backups must stay outside the portable config.
+*.bak
+*.bak.*
+*.local.lua
+.DS_Store
