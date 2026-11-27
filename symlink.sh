@@ -55,6 +55,7 @@ link_config ghostty/config "$config_dir/ghostty/config"
 link_config nvim "$config_dir/nvim"
 link_config tmux/tmux.conf "$HOME/.tmux.conf"
 link_config tmux/tmux.conf "$config_dir/tmux/tmux.conf"
+link_config rex/init.lua "$config_dir/rex/init.lua"
 # Git authentication and signing can differ between machines; opt in explicitly.
 if "$with_git"; then
   link_config gitconfig/dotgitconfig "$HOME/.gitconfig"

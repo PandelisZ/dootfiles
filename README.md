@@ -66,6 +66,17 @@ desktop session. Run `omarchy restart terminal` after terminal changes.
 New tmux servers load the config automatically; reload an existing server with
 `tmux source-file ~/.tmux.conf`. The Omarchy shell config hot-reloads.
 
+## Rex keybindings
+
+`./symlink.sh` links [rex/init.lua](rex/init.lua) on macOS and Linux. Run
+`rex config reload` on the Rex server using the bindings. For remote sessions,
+run setup and reload on the remote host itself.
+
+- Ctrl+A then `|` splits right, and Ctrl+A then `-` splits down.
+- Ctrl+A then `c` opens a tab, `n` and `p` switch tabs, and `z` toggles pane zoom.
+- Alt + arrow focuses a Rex pane.
+- Press Ctrl+A twice to send Ctrl+A to the shell or a nested tmux session.
+
 ## Keep the setup portable
 
 Edit linked configs normally, then review `git diff` in this checkout. Only the
