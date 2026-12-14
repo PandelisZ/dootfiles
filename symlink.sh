@@ -12,13 +12,15 @@ doot_dir=$(cd -- "$(dirname -- "$script")" && pwd -P)
 config_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}
 skip_desktop=false
 with_git=false
+with_zsh=false
 dry_run=false
 for arg in "$@"; do
   case "$arg" in
     --skip-desktop) skip_desktop=true ;;
     --with-git) with_git=true ;;
     --dry-run) dry_run=true ;;
-    --help) echo "Usage: $0 [--skip-desktop] [--with-git] [--dry-run]"; exit 0 ;;
+    --with-zsh) with_zsh=true ;;
+    --help) echo "Usage: $0 [--skip-desktop] [--with-git] [--with-zsh] [--dry-run]"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -49,6 +51,32 @@ link_config() {
   ln -s -- "$source" "$target"
   printf 'Linked: %s -> %s\n' "$target" "$source"
 }
+
+if "$with_zsh"; then
+  omz="$HOME/.oh-my-zsh"
+  if "$dry_run"; then
+    [[ -f "$omz/oh-my-zsh.sh" ]] || echo "Would install Oh My Zsh in $omz"
+  else
+    for tool in zsh fzf git curl; do
+      command -v "$tool" >/dev/null || { echo "Install $tool first" >&2; exit 1; }
+    done
+    if [[ ! -f "$omz/oh-my-zsh.sh" ]]; then
+      if [[ -e "$omz" || -L "$omz" ]]; then
+        echo "Incomplete Oh My Zsh installation: inspect $omz before retrying" >&2
+        exit 1
+      fi
+      installer=$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)
+      # Keep the installer's template separate from the user's real .zshrc.
+      (
+        tmp=$(mktemp -d)
+        trap 'rm -rf -- "$tmp"' EXIT
+        ZDOTDIR="$tmp" ZSH="$omz" sh -c "$installer" "" --unattended --keep-zshrc
+      )
+      [[ -f "$omz/oh-my-zsh.sh" ]] || { echo "Oh My Zsh installation failed" >&2; exit 1; }
+    fi
+  fi
+  link_config zsh/zshrc "${ZDOTDIR:-$HOME}/.zshrc"
+fi
 
 link_config wezterm/init.lua "$HOME/.wezterm.lua"
 link_config ghostty/config "$config_dir/ghostty/config"

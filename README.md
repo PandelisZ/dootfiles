@@ -14,15 +14,22 @@ You can look if you want
 
 
 
-## Start on Omarchy
+## Setup
+
+Run `./setup` on a new machine or after pulling changes. It installs Oh My Zsh
+if missing and links the configs, including `.zshrc`. Preview with `./setup --dry-run`.
+On macOS, install Git, curl, Zsh and fzf first (`brew install fzf` for fzf).
+Use `./symlink.sh` instead to leave Zsh alone.
+
+### Start on Omarchy
 
 Install Omarchy first, then clone and run:
 
 ```bash
 git clone https://github.com/PandelisZ/dootfiles.git ~/w/dootfiles
 cd ~/w/dootfiles
-./setup-omarchy.sh --dry-run
-./setup-omarchy.sh --packages
+./setup --packages --dry-run
+./setup --packages
 omarchy theme set vex
 nvim --headless "+Lazy! restore" +qa
 ```
@@ -47,6 +54,21 @@ support `--dry-run` and `--with-git`; Git config is opt-in because authenticatio
 helpers and signing keys differ per machine. Keep credentials outside this repo.
 `XDG_CONFIG_HOME` is respected. Rerun setup after moving the checkout.
 
+## Oh My Zsh and fzf history
+
+`./setup` installs Oh My Zsh once in
+`~/.oh-my-zsh` and backs up the existing `.zshrc` before linking [zsh/zshrc](zsh/zshrc).
+Move any machine-specific settings you want to keep into `~/.zshrc.local`.
+Run `omz update` in Zsh to update the framework.
+
+Start `zsh` to try it. To make it your login shell, run `chsh -s "$(command -v zsh)"`
+from Bash or Zsh, then log out and back in. Setup doesn't change your login shell.
+
+Press **Ctrl+R** and type fragments of a previous command. **Ctrl+/** toggles
+the preview. **Enter** puts the selection on the command line for editing;
+press Enter again to run it. Zsh shares history across sessions and saves up
+to 100,000 entries in `~/.zsh_history`. Start a command with a space to omit it.
+
 ## Keyboard and tmux
 
 - Physical Alt and Super are swapped on both sides. Caps Lock is Compose.
@@ -54,7 +76,7 @@ helpers and signing keys differ per machine. Keep credentials outside this repo.
 - Physical Alt + K opens Omarchy keybinding help.
 - tmux prefix is Ctrl+A. Prefix then `|` splits horizontally and `-` vertically.
 - Alt + arrow selects tmux panes. Mouse control is enabled.
-- tmux uses fish when installed and supports RGB colors.
+- New tmux servers follow your login shell and support RGB colors.
 
 Hyprland keeps the other Omarchy bindings. The overrides replace the default
 Super+J split toggle, Super+K help, and Super+L layout toggle; help is rebound.
